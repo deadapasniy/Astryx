@@ -1,0 +1,211 @@
+.page {
+  max-width: 1400px;
+  margin: 24px auto;
+  padding: 0 24px 80px;
+  display: grid;
+  grid-template-columns: 220px 1fr 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+.main { display: flex; flex-direction: column; gap: 16px; }
+
+.catHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.catTitle { font-size: 16px; font-weight: 700; }
+.catCount { color: var(--muted); font-size: 13px; }
+
+.catalog { display: flex; flex-direction: column; gap: 10px; }
+
+/* ── ФІЛЬТР-БАР ── */
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+/* пошук */
+.filterSearch {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.searchIcon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  display: flex;
+  pointer-events: none;
+}
+.searchInput {
+  width: 100%;
+  padding: 9px 12px 9px 34px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.searchInput:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,58,237,.12);
+}
+.searchInput::placeholder { color: var(--muted); opacity: .6; }
+
+/* група з лейблом */
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.filterLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .4px;
+  color: var(--muted);
+  text-transform: uppercase;
+  padding-left: 2px;
+}
+
+/* діапазон ціни */
+.priceRange {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.priceInput {
+  width: 90px;
+  padding: 9px 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  /* прибираємо стандартні спінери */
+  -moz-appearance: textfield;
+}
+.priceInput::-webkit-outer-spin-button,
+.priceInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.priceInput:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,58,237,.12);
+}
+.priceInput::placeholder { color: var(--muted); opacity: .6; }
+.priceDash {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* кастомний select */
+.selectWrap {
+  position: relative;
+  display: inline-block;
+}
+.sortSelect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  min-width: 170px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  white-space: nowrap;
+  width: 100%;
+}
+.sortSelect:hover { border-color: var(--muted); }
+.sortSelectOpen {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,58,237,.12);
+}
+.selectArrow {
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: transform .2s, color .15s;
+}
+.selectArrowOpen {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+.dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12), 0 2px 8px rgba(124,58,237,.08);
+  z-index: 100;
+  overflow: hidden;
+  animation: dropIn .15s ease;
+}
+@keyframes dropIn {
+  from { opacity:0; transform: translateY(-6px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+.dropdownItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.dropdownItem:hover { background: var(--surface2); color: var(--text); }
+.dropdownItemActive { color: var(--accent); font-weight: 600; }
+
+/* кнопка скинути */
+.resetBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+  align-self: flex-end;
+}
+.resetBtn:hover {
+  color: var(--red);
+  border-color: var(--red);
+  background: var(--red-lt);
+}

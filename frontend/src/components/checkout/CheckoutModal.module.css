@@ -1,0 +1,53 @@
+.formTitle { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.formSub   { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+.summary {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.summaryRow:last-child { border-bottom: none; }
+.sumCat   { font-size: 10px; color: var(--muted); letter-spacing: .3px; }
+.sumName  { font-weight: 500; }
+.sumPrice { font-weight: 700; color: var(--green); white-space: nowrap; margin-left: 10px; }
+
+.totalLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  margin-bottom: 14px;
+  border-top: 2px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.totalVal { font-size: 22px; font-weight: 700; color: var(--green); }
+
+.success { text-align: center; padding: 12px 0; }
+.successIcon  { font-size: 48px; margin-bottom: 12px; }
+.successTitle { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.successSub   { font-size: 13px; color: var(--muted); }
+.orderId {
+  display: inline-block;
+  margin: 14px 0;
+  background: var(--accent-lt);
+  color: var(--accent);
+  border-radius: 8px;
+  padding: 10px 24px;
+  font-size: 22px;
+  font-weight: 700;
+}

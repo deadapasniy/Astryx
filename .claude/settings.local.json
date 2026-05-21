@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew compileJava)",
+      "PowerShell($javaHome = \\(Get-ChildItem \"C:\\\\Program Files\\\\Java\", \"C:\\\\Program Files\\\\Eclipse Adoptium\", \"C:\\\\Program Files\\\\Microsoft\" -ErrorAction SilentlyContinue | Where-Object { $_.PSIsContainer } | Select-Object -First 5\\).FullName; $javaHome)",
+      "PowerShell(Get-ChildItem \"C:\\\\Program Files\" -Directory | Where-Object { $_.Name -match \"java|jdk|jre|temurin|corretto|graal\" -or $_.Name -match \"Eclipse\" } | Select-Object FullName)",
+      "PowerShell(where.exe java 2>&1; $env:JAVA_HOME)",
+      "PowerShell(Get-ChildItem *)",
+      "Bash(JAVA_HOME=\"/c/Program Files/JetBrains/IntelliJ IDEA 2026.1.2/jbr\" /c/Program Files/JetBrains/IntelliJ IDEA 2026.1.2/jbr/bin/java *)",
+      "Bash(JAVA_HOME=\"/c/Program Files/JetBrains/IntelliJ IDEA 2026.1.2/jbr\" ./gradlew compileJava)",
+      "Bash(JAVA_HOME=\"/c/Program Files/JetBrains/IntelliJ IDEA 2026.1.2/jbr\" ./gradlew clean compileJava)",
+      "Bash(JAVA_HOME=\"/c/Program Files/JetBrains/IntelliJ IDEA 2026.1.2/jbr\" ./gradlew bootRun)",
+      "Bash(curl -s http://localhost:8080/)",
+      "Bash(curl -s http://localhost:8080/api/components)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8080/api/orders/my)",
+      "Bash(curl -s -c /tmp/cookies.txt -X POST http://localhost:8080/api/auth/login -H 'Content-Type: application/json' -d '{\"email\":\"test@astryx.com\",\"password\":\"test123\"}')",
+      "Bash(curl -s -b /tmp/cookies.txt http://localhost:8080/api/auth/me)",
+      "Bash(pkill -f \"gradlew bootRun\")",
+      "Bash(pkill -f \"AstryxApplication\")",
+      "PowerShell(Get-Process *)",
+      "Bash(npm --version)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(npm test *)",
+      "Bash(.\\\\gradlew test *)",
+      "PowerShell(java *)",
+      "PowerShell(Get-Command *)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\oleks\\\\.jdks\\\\ms-17.0.19\"; $env:Path = \"$env:JAVA_HOME\\\\bin;$env:Path\"; Set-Location \"C:\\\\Users\\\\oleks\\\\IdeaProjects\\\\Astryx\"; .\\\\gradlew.bat test 2>&1)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\oleks\\\\.jdks\\\\ms-17.0.19\"; $env:Path = \"$env:JAVA_HOME\\\\bin;$env:Path\"; Set-Location \"C:\\\\Users\\\\oleks\\\\IdeaProjects\\\\Astryx\"; .\\\\gradlew.bat dependencies --configuration testRuntimeClasspath 2>&1 | Select-String \"webmvc|jackson|autoconfigure\" | Select-Object -First 20)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\oleks\\\\.jdks\\\\ms-17.0.19\"; $env:Path = \"$env:JAVA_HOME\\\\bin;$env:Path\"; Set-Location \"C:\\\\Users\\\\oleks\\\\IdeaProjects\\\\Astryx\"; .\\\\gradlew.bat clean compileTestJava 2>&1 | Select-String \"error:|WebMvcTest|jackson\" | Select-Object -First 15)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\oleks\\\\.jdks\\\\ms-17.0.19\"; $env:Path = \"$env:JAVA_HOME\\\\bin;$env:Path\"; Set-Location \"C:\\\\Users\\\\oleks\\\\IdeaProjects\\\\Astryx\"; .\\\\gradlew.bat test 2>&1 | Select-String \"PASSED|FAILED|ERROR|tests|BUILD\" | Select-Object -First 30)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\oleks\\\\.jdks\\\\ms-17.0.19\"; $env:Path = \"$env:JAVA_HOME\\\\bin;$env:Path\"; Set-Location \"C:\\\\Users\\\\oleks\\\\IdeaProjects\\\\Astryx\"; .\\\\gradlew.bat test --info 2>&1 | Select-String \"tests|PASSED|FAILED|pass|fail\" | Select-Object -First 20)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\oleks\\\\.jdks\\\\ms-17.0.19\"; $env:Path = \"$env:JAVA_HOME\\\\bin;$env:Path\"; Set-Location \"C:\\\\Users\\\\oleks\\\\IdeaProjects\\\\Astryx\"; .\\\\gradlew.bat clean test 2>&1 | Where-Object { $_ -match \"test|PASS|FAIL|BUILD|ERROR\" })",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\oleks\\\\.jdks\\\\ms-17.0.19\"; $env:Path = \"$env:JAVA_HOME\\\\bin;$env:Path\"; Set-Location \"C:\\\\Users\\\\oleks\\\\IdeaProjects\\\\Astryx\"; .\\\\gradlew.bat compileJava 2>&1 | Where-Object { $_ -match \"error|ERROR|BUILD\" })",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\oleks\\\\.jdks\\\\ms-17.0.19\"; $env:Path = \"$env:JAVA_HOME\\\\bin;$env:Path\"; Set-Location \"C:\\\\Users\\\\oleks\\\\IdeaProjects\\\\Astryx\"; .\\\\gradlew.bat compileJava 2>&1 | Where-Object { $_ -match \"error|BUILD\" })",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\oleks\\\\.jdks\\\\ms-17.0.19\"; $env:Path = \"$env:JAVA_HOME\\\\bin;$env:Path\"; Set-Location \"C:\\\\Users\\\\oleks\\\\IdeaProjects\\\\Astryx\"; .\\\\gradlew.bat test 2>&1 | Where-Object { $_ -match \"BUILD|error|FAIL\" })",
+      "Bash(Test-Path C:\\\\Users\\\\oleks\\\\IdeaProjects\\\\Astryx\\\\Dockerfile *)"
+    ]
+  }
+}
