@@ -52,6 +52,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/index.html", "/profile", "/admin",
                                  "/favicon.ico", "/assets/**", "/*.js", "/*.css", "/*.svg").permitAll()
+                .requestMatchers("/swagger-ui/**", "/swagger-ui.html",
+                                 "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/components", "/api/components/**").permitAll()
                 .requestMatchers("/api/builds/**", "/api/validate/**").permitAll()

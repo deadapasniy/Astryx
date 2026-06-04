@@ -6,6 +6,10 @@ import com.example.astryx.entity.User;
 import com.example.astryx.repository.OrderRepository;
 import com.example.astryx.repository.PcBuildRepository;
 import com.example.astryx.repository.UserRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,9 +21,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/orders")
 @CrossOrigin(origins = "*")
+@Tag(name = "Orders", description = "Управління замовленнями")
 public class OrderController {
 
     private final OrderRepository orderRepository;
@@ -34,6 +40,10 @@ public class OrderController {
         this.userRepository = userRepository;
     }
 
+    @Operation(summary = "Створити замовлення на основі збірки")
+    @ApiResponse(responseCode = "200", description = "Замовлення створено")
+    @ApiResponse(responseCode = "400", description = "Невалідні дані або порожня збірка")
+    @ApiResponse(responseCode = "401", description = "Потрібна авторизація")
     @PostMapping
     public ResponseEntity<?> createOrder(@RequestBody Map<String, Object> body, Authentication auth) {
         User user = resolveUser(auth);
@@ -59,6 +69,7 @@ public class OrderController {
         order.setCustomerPhone(phone.trim());
         orderRepository.save(order);
 
+        log.info("Order created id={} by user={}", order.getId(), user.getEmail());
         return ResponseEntity.ok(orderDto(order));
     }
 
@@ -77,6 +88,10 @@ public class OrderController {
         return ResponseEntity.ok(orders);
     }
 
+    @Operation(summary = "Скасувати замовлення зі статусом PENDING")
+    @ApiResponse(responseCode = "200", description = "Замовлення скасовано")
+    @ApiResponse(responseCode = "403", description = "Немає прав")
+    @ApiResponse(responseCode = "404", description = "Замовлення не знайдено")
     @PatchMapping("/{id}/cancel")
     @Transactional
     public ResponseEntity<?> cancelOrder(@PathVariable Long id, Authentication auth) {
@@ -90,6 +105,7 @@ public class OrderController {
 
         order.setStatus("CANCELLED");
         orderRepository.save(order);
+        log.info("Order id={} cancelled by user={}", id, user.getEmail());
         return ResponseEntity.ok(orderDto(order));
     }
 

@@ -1,17 +1,17 @@
 package com.example.astryx.controller;
 
+import com.example.astryx.dto.ComponentRequest;
 import com.example.astryx.entity.Component;
 import com.example.astryx.repository.ComponentRepository;
 import com.example.astryx.repository.OrderRepository;
+import com.example.astryx.repository.PcBuildRepository;
 import com.example.astryx.repository.UserRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -28,6 +28,7 @@ class AdminControllerTest {
     @Mock ComponentRepository componentRepository;
     @Mock OrderRepository     orderRepository;
     @Mock UserRepository      userRepository;
+    @Mock PcBuildRepository   pcBuildRepository;
 
     @InjectMocks
     AdminController controller;
@@ -37,6 +38,13 @@ class AdminControllerTest {
         c.setId(1L); c.setName("Intel Core i5"); c.setCategory("CPU");
         c.setBrand("Intel"); c.setPrice(BigDecimal.valueOf(8500)); c.setStockQuantity(10);
         return c;
+    }
+
+    private ComponentRequest sampleRequest() {
+        ComponentRequest r = new ComponentRequest();
+        r.setName("Intel Core i5"); r.setCategory("CPU");
+        r.setBrand("Intel"); r.setPrice(BigDecimal.valueOf(8500)); r.setStockQuantity(10);
+        return r;
     }
 
     @Test
@@ -49,17 +57,16 @@ class AdminControllerTest {
     @Test
     @DisplayName("createComponent — валідні дані — 200 OK")
     void createComponent_validData_returns200() {
-        Component body = sample(); body.setId(null);
         when(componentRepository.save(any())).thenReturn(sample());
-
-        var response = controller.createComponent(body);
+        var response = controller.createComponent(sampleRequest());
         assertThat(response.getStatusCode().value()).isEqualTo(200);
     }
 
     @Test
     @DisplayName("createComponent — порожня назва — 400 Bad Request")
     void createComponent_blankName_returns400() {
-        Component body = sample(); body.setId(null); body.setName("");
+        ComponentRequest body = sampleRequest();
+        body.setName("");
         var response = controller.createComponent(body);
         assertThat(response.getStatusCode().value()).isEqualTo(400);
     }
@@ -67,7 +74,8 @@ class AdminControllerTest {
     @Test
     @DisplayName("createComponent — нульова ціна — 400 Bad Request")
     void createComponent_zeroPrice_returns400() {
-        Component body = sample(); body.setId(null); body.setPrice(BigDecimal.ZERO);
+        ComponentRequest body = sampleRequest();
+        body.setPrice(BigDecimal.ZERO);
         var response = controller.createComponent(body);
         assertThat(response.getStatusCode().value()).isEqualTo(400);
     }
@@ -76,6 +84,7 @@ class AdminControllerTest {
     @DisplayName("deleteComponent — існуючий — 200 з id")
     void deleteComponent_existing_returns200() {
         when(componentRepository.existsById(1L)).thenReturn(true);
+        when(pcBuildRepository.findAll()).thenReturn(List.of());
         doNothing().when(componentRepository).deleteById(1L);
 
         var response = controller.deleteComponent(1L);

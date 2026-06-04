@@ -1,9 +1,17 @@
 package com.example.astryx.controller;
 
+import com.example.astryx.dto.LoginRequest;
+import com.example.astryx.dto.RegisterRequest;
 import com.example.astryx.entity.User;
+import com.example.astryx.exception.EmailAlreadyExistsException;
 import com.example.astryx.repository.UserRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -18,9 +26,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = "*")
+@Tag(name = "Authentication", description = "Реєстрація, вхід та поточний користувач")
 public class UserController {
 
     private final UserRepository userRepository;
@@ -38,57 +48,54 @@ public class UserController {
         this.securityContextRepository = securityContextRepository;
     }
 
+    @Operation(summary = "Реєстрація нового користувача")
+    @ApiResponse(responseCode = "200", description = "Успішна реєстрація")
+    @ApiResponse(responseCode = "400", description = "Невалідні дані або email вже існує")
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody Map<String, String> body,
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest body,
                                       HttpServletRequest request,
                                       HttpServletResponse response) {
-        String email     = body.get("email");
-        String password  = body.get("password");
-        String firstName = body.get("firstName");
-        String lastName  = body.get("lastName");
-
-        if (isBlank(email) || isBlank(password) || isBlank(firstName) || isBlank(lastName)) {
-            return ResponseEntity.badRequest().body("Всі поля обов'язкові");
-        }
-        if (password.length() < 6) {
-            return ResponseEntity.badRequest().body("Пароль має бути не менше 6 символів");
-        }
-        if (userRepository.findByEmail(email.trim().toLowerCase()).isPresent()) {
-            return ResponseEntity.badRequest().body("Користувач з таким email вже існує");
+        String email = body.getEmail().trim().toLowerCase();
+        if (userRepository.findByEmail(email).isPresent()) {
+            log.warn("Registration attempt with existing email: {}", email);
+            throw new EmailAlreadyExistsException("Користувач з таким email вже існує");
         }
 
         User user = new User();
-        user.setEmail(email.trim().toLowerCase());
-        user.setFirstName(firstName.trim());
-        user.setLastName(lastName.trim());
-        user.setPasswordHash(passwordEncoder.encode(password));
+        user.setEmail(email);
+        user.setFirstName(body.getFirstName().trim());
+        user.setLastName(body.getLastName().trim());
+        user.setPasswordHash(passwordEncoder.encode(body.getPassword()));
         userRepository.save(user);
 
-        authenticateAndSave(user.getEmail(), password, request, response);
+        log.info("User registered: {}", email);
+        authenticateAndSave(email, body.getPassword(), request, response);
         return ResponseEntity.ok(userDto(user));
     }
 
+    @Operation(summary = "Вхід в систему")
+    @ApiResponse(responseCode = "200", description = "Успішний вхід")
+    @ApiResponse(responseCode = "401", description = "Невірний email або пароль")
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> body,
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest body,
                                    HttpServletRequest request,
                                    HttpServletResponse response) {
-        String email    = body.get("email");
-        String password = body.get("password");
-
-        if (isBlank(email) || isBlank(password)) {
-            return ResponseEntity.badRequest().body("Email та пароль обов'язкові");
-        }
-
+        String email = body.getEmail().trim().toLowerCase();
         try {
-            authenticateAndSave(email.trim().toLowerCase(), password, request, response);
+            authenticateAndSave(email, body.getPassword(), request, response);
         } catch (BadCredentialsException e) {
+            log.warn("Failed login attempt for: {}", email);
             return ResponseEntity.status(401).body("Невірний email або пароль");
         }
 
-        User user = userRepository.findByEmail(email.trim().toLowerCase()).orElseThrow();
+        User user = userRepository.findByEmail(email).orElseThrow();
+        log.info("User logged in: {}", email);
         return ResponseEntity.ok(userDto(user));
     }
 
+    @Operation(summary = "Поточний авторизований користувач")
+    @ApiResponse(responseCode = "200", description = "Дані користувача")
+    @ApiResponse(responseCode = "401", description = "Не авторизовано")
     @GetMapping("/me")
     public ResponseEntity<?> me(Authentication auth) {
         if (auth == null || !auth.isAuthenticated()) {
@@ -130,6 +137,4 @@ public class UserController {
         m.put("createdAt", u.getCreatedAt() != null ? u.getCreatedAt().toString() : "");
         return m;
     }
-
-    private boolean isBlank(String s) { return s == null || s.isBlank(); }
 }

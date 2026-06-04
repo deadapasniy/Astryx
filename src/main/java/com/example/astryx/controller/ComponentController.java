@@ -2,6 +2,7 @@ package com.example.astryx.controller;
 
 import com.example.astryx.entity.Component;
 import com.example.astryx.repository.ComponentRepository;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/components")
 @CrossOrigin(origins = "*")
+@Tag(name = "Components", description = "Каталог комплектуючих")
 public class ComponentController {
 
     private final ComponentRepository componentRepository;

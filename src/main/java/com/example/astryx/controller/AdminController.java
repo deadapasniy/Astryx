@@ -1,11 +1,17 @@
 package com.example.astryx.controller;
 
+import com.example.astryx.dto.ComponentRequest;
 import com.example.astryx.entity.Component;
 import com.example.astryx.entity.Order;
 import com.example.astryx.repository.ComponentRepository;
 import com.example.astryx.repository.OrderRepository;
 import com.example.astryx.repository.PcBuildRepository;
 import com.example.astryx.repository.UserRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,10 +24,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/admin")
 @CrossOrigin(origins = "*")
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Admin", description = "Адміністративні операції (лише ADMIN)")
 public class AdminController {
 
     private final ComponentRepository componentRepository;
@@ -64,17 +72,34 @@ public class AdminController {
         return componentRepository.findAll();
     }
 
+    @Operation(summary = "Створити новий компонент")
+    @ApiResponse(responseCode = "200", description = "Компонент створено")
+    @ApiResponse(responseCode = "400", description = "Невалідні дані")
     @PostMapping("/components")
-    public ResponseEntity<?> createComponent(@RequestBody Component body) {
+    public ResponseEntity<?> createComponent(@Valid @RequestBody ComponentRequest body) {
         if (isBlank(body.getName()) || isBlank(body.getCategory()) || isBlank(body.getBrand())) {
             return ResponseEntity.badRequest().body("Назва, категорія та бренд обов'язкові");
         }
         if (body.getPrice() == null || body.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
             return ResponseEntity.badRequest().body("Вкажіть коректну ціну");
         }
-        if (body.getStockQuantity() == null) body.setStockQuantity(0);
-        body.setId(null);
-        return ResponseEntity.ok(componentRepository.save(body));
+
+        Component component = new Component();
+        component.setName(body.getName().trim());
+        component.setCategory(body.getCategory().trim());
+        component.setBrand(body.getBrand().trim());
+        component.setPrice(body.getPrice());
+        component.setStockQuantity(body.getStockQuantity() != null ? body.getStockQuantity() : 0);
+        component.setSocketType(body.getSocketType());
+        component.setRamType(body.getRamType());
+        component.setPowerConsumptionW(body.getPowerConsumptionW());
+        component.setPowerCapacityW(body.getPowerCapacityW());
+        component.setImageUrl(body.getImageUrl());
+        component.setDescription(body.getDescription());
+
+        Component saved = componentRepository.save(component);
+        log.info("Admin created component id={} name={}", saved.getId(), saved.getName());
+        return ResponseEntity.ok(saved);
     }
 
     @PutMapping("/components/{id}")
@@ -106,10 +131,12 @@ public class AdminController {
             pcBuildRepository.save(build);
         });
         componentRepository.deleteById(id);
+        log.info("Admin deleted component id={}", id);
         return ResponseEntity.ok(Map.of("deleted", id));
     }
 
     /* ── ORDERS ── */
+    @Operation(summary = "Список усіх замовлень")
     @GetMapping("/orders")
     @Transactional(readOnly = true)
     public List<Map<String, Object>> allOrders() {
@@ -127,6 +154,7 @@ public class AdminController {
             return ResponseEntity.badRequest().body("Можна видаляти лише скасовані замовлення");
         }
         orderRepository.deleteById(id);
+        log.info("Admin deleted order id={}", id);
         return ResponseEntity.ok(Map.of("deleted", id));
     }
 

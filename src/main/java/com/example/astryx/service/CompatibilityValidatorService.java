@@ -1,10 +1,12 @@
 package com.example.astryx.service;
 
 import com.example.astryx.entity.Component;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class CompatibilityValidatorService {
 
@@ -14,7 +16,11 @@ public class CompatibilityValidatorService {
         if (cpu == null || motherboard == null || cpu.getSocketType() == null) {
             return false;
         }
-        return cpu.getSocketType().equalsIgnoreCase(motherboard.getSocketType());
+        boolean compatible = cpu.getSocketType().equalsIgnoreCase(motherboard.getSocketType());
+        if (!compatible) {
+            log.warn("Socket mismatch: CPU={} MB={}", cpu.getSocketType(), motherboard.getSocketType());
+        }
+        return compatible;
     }
 
     public boolean validateRamType(Component motherboard, Component ram) {
